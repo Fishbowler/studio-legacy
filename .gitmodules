@@ -1,0 +1,3 @@
+[submodule "Maestro"]
+	path = Maestro
+	url = https://github.com/mobile-dev-inc/Maestro.git

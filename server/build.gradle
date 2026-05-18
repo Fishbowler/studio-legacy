@@ -1,0 +1,59 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+
+plugins {
+    id("application")
+    alias(libs.plugins.kotlin.jvm)
+}
+
+application {
+    applicationName = "maestro-studio"
+    mainClass = "maestro.studio.ServerKt"
+}
+
+def copyWebFiles = tasks.register("copyWebFiles", Copy.class) {
+    dependsOn(":web:build")
+    from(new File(project(":web").projectDir, "build"))
+    into(new File(projectDir, "src/main/resources/web"))
+}
+
+tasks.compileJava {
+    dependsOn(copyWebFiles)
+}
+
+tasks.processResources {
+    dependsOn(copyWebFiles)
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+tasks.named("compileKotlin", KotlinCompilationTask) {
+    compilerOptions {
+        freeCompilerArgs.addAll("-Xjdk-release=17")
+    }
+}
+
+dependencies {
+    // Resolved against the Maestro composite build (see settings.gradle.kts).
+    // Substituted by the Maestro composite build (see settings.gradle.kts).
+    // The version is a placeholder; substitution makes it irrelevant.
+    implementation("dev.mobile:maestro-orchestra:0")
+    implementation("dev.mobile:maestro-client:0")
+    implementation("dev.mobile:maestro-utils:0")
+    // For MaestroSessionManager — wires the server to a real device, just like
+    // the old `maestro studio` CLI command did.
+    implementation("dev.mobile:maestro-cli:0")
+
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.netty)
+    implementation(libs.ktor.server.cors)
+    implementation(libs.ktor.server.status.pages)
+    implementation(libs.jackson.module.kotlin)
+    implementation(libs.square.okhttp)
+}
